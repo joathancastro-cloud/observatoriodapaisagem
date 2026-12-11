@@ -1,0 +1,109 @@
+[
+  {
+    "id": "brasil",
+    "label": "Brasil",
+    "source": "BR_UF_2021.shp",
+    "fields": {
+      "NM_UF": "País"
+    },
+    "description": "Contorno nacional do Brasil, generalizado para visualização no mapa.",
+    "url": "data/brasil.geojson",
+    "bounds": [
+      [
+        -33.7511391,
+        -73.99045
+      ],
+      [
+        5.2718411,
+        -28.8481321
+      ]
+    ]
+  },
+  {
+    "id": "para",
+    "label": "Pará",
+    "source": "PA-SHAPE.shp",
+    "fields": {
+      "NM_UF": "Estado",
+      "SIGLA": "UF",
+      "NM_REGIAO": "Região",
+      "CD_UF": "Código IBGE"
+    },
+    "description": "Limite estadual conforme a geometria fornecida do Pará.",
+    "url": "data/para.geojson",
+    "bounds": [
+      [
+        -9.8411535,
+        -58.8983284
+      ],
+      [
+        2.591027,
+        -46.0614248
+      ]
+    ]
+  },
+  {
+    "id": "belem",
+    "label": "Município de Belém",
+    "source": "BELÉM.shp",
+    "fields": {
+      "NM_MUN": "Município",
+      "SIGLA": "UF",
+      "CD_MUN": "Código IBGE",
+      "AREA_KM2": "Área (km²)"
+    },
+    "description": "Limite municipal de Belém conforme a geometria fornecida.",
+    "url": "data/belem.geojson",
+    "bounds": [
+      [
+        -1.5265847,
+        -48.6244082
+      ],
+      [
+        -1.0194267,
+        -48.2961242
+      ]
+    ]
+  },
+  {
+    "id": "belem-continental",
+    "label": "Belém continental",
+    "source": "bel_planet.shp",
+    "fields": {
+      "NOME": "Nome"
+    },
+    "description": "Recorte da região continental de Belém. O SRC foi inferido como SIRGAS 2000 pelas coordenadas.",
+    "url": "data/belem-continental.geojson",
+    "bounds": [
+      [
+        -1.4785446,
+        -48.5074349
+      ],
+      [
+        -1.2773841,
+        -48.3706704
+      ]
+    ]
+  },
+  {
+    "id": "vegetacao",
+    "label": "Cobertura vegetal",
+    "source": "veget_recortado_utm.shp",
+    "fields": {
+      "Classe": "Classe",
+      "area_ha": "Área informada (ha)"
+    },
+    "description": "Polígonos de vegetação no recorte de estudo. A área informada no arquivo difere da área da geometria exibida.",
+    "url": "data/vegetacao.geojson",
+    "bounds": [
+      [
+        -1.478542,
+        -48.5074349
+      ],
+      [
+        -1.2774929,
+        -48.3712561
+      ]
+    ]
+  }
+]

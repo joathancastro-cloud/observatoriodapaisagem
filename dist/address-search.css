@@ -1,0 +1,173 @@
+.map-toolbar {
+  position: absolute;
+  z-index: 5;
+  top: var(--map-gutter, 20px);
+  right: calc(var(--map-gutter, 20px) + 55px);
+  left: var(--map-gutter, 20px);
+  display: grid;
+  grid-template-columns: max-content minmax(0, 360px);
+  align-items: start;
+  gap: 8px 10px;
+  pointer-events: none;
+}
+
+.map-location {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 6px 13px 6px 7px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.location-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: var(--green);
+  background: var(--soft-green);
+}
+
+.location-icon .icon { width: 20px; height: 20px; }
+.map-location h2 { font-size: .96rem; line-height: 1.25; }
+.map-location p { color: var(--muted); font-size: .76rem; line-height: 1.25; }
+
+.address-search {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.address-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 3px 3px 3px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.address-form .icon { color: var(--green); width: 17px; height: 17px; }
+.address-form:focus-within { border-color: var(--green); box-shadow: var(--shadow), 0 0 0 2px var(--green); }
+.address-form input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1rem;
+}
+.address-form input::placeholder { color: var(--muted); opacity: 1; }
+
+.address-submit {
+  min-height: 44px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--gold);
+  color: var(--accent-ink);
+  font-size: .875rem;
+  font-weight: 690;
+}
+.address-submit:hover { background: #edaa04; }
+.address-submit:disabled { background: var(--gold-light); }
+
+.address-panel {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 7px);
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.address-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 5px;
+  padding: 7px 7px 4px 12px;
+}
+.address-status { padding-top: 4px; color: var(--ink); font-size: .875rem; line-height: 1.35; }
+.address-dismiss.icon-button { width: 44px; height: 44px; border-radius: 8px; flex: none; }
+.address-dismiss .icon { width: 17px; height: 17px; }
+.address-results {
+  overflow: auto;
+  max-height: max(70px, min(40dvh, 250px, calc(100dvh - 252px)));
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.address-choice {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 3px;
+  padding: 8px 7px;
+  border: 0;
+  border-radius: 6px;
+  background: #f5f9f7;
+  color: var(--ink);
+  text-align: left;
+}
+.address-choice:hover, .address-choice:focus-visible { background: var(--soft-green); }
+.address-choice strong { font-size: .875rem; line-height: 1.25; overflow-wrap: anywhere; }
+.address-choice span, .address-credit { color: var(--muted); font-size: .76rem; line-height: 1.35; overflow-wrap: anywhere; }
+.address-credit { margin: 0; padding: 6px 12px 10px; }
+.address-credit a { color: var(--deep-green); text-underline-offset: 2px; }
+
+.map-notices {
+  grid-column: 1 / -1;
+  justify-self: start;
+  max-width: min(360px, 100%);
+  padding: 9px 12px;
+  border: 1px solid #e8d8bb;
+  border-radius: 9px;
+  background: #fff8ec;
+  color: #6e4628;
+  box-shadow: var(--shadow);
+  font-size: .85rem;
+}
+
+.map-notices:empty { display: none; }
+
+.address-marker-pin {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: var(--deep-green);
+  color: #fff;
+  rotate: -45deg;
+  box-shadow: -2px 3px 8px #122c2560;
+}
+.address-marker-pin .icon { width: 16px; height: 16px; rotate: 45deg; stroke-width: 2; }
+
+@media (max-width: 960px) {
+  .map-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .map-location { min-height: 44px; padding: 5px 11px 5px 6px; }
+  .location-icon { width: 31px; height: 31px; }
+  .location-icon .icon { width: 18px; height: 18px; }
+}

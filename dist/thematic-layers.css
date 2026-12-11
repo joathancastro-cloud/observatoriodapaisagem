@@ -1,0 +1,86 @@
+.legend-classes { list-style: none; padding: 0; margin: 5px 0 0; }
+.legend-class {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0;
+  font-size: .793rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend-chip { flex: none; width: 18px; height: 12px; border: 1px solid #143c3e66; border-radius: 3px; }
+.census-popup { margin: 10px 0; border-radius: 7px; border: 1px solid var(--line); overflow: hidden; }
+.census-popup h4 { margin: 0; padding: 6px 8px; background: var(--soft-green); color: var(--ink); font-size: .84rem; }
+.point-popup .census-popup-place { color: var(--muted); margin: 6px 8px 0; font-size: .8rem; }
+.point-popup .census-values { padding: 6px 8px 8px; }
+
+#about-dialog {
+  width: min(690px, calc(100% - 28px));
+  max-height: min(86dvh, calc(100% - 28px));
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 18px 64px #092b2852;
+}
+
+#about-dialog[open] { display: flex; flex-direction: column; }
+#about-dialog::backdrop { background: #102d2ab3; }
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px clamp(16px, 4vw, 30px);
+  border-bottom: 1px solid var(--line);
+}
+
+.dialog-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(1.16rem, 1.02rem + .6vw, 1.4rem);
+  line-height: 1.2;
+}
+
+.dialog-header h2 .icon { color: var(--green); }
+.dialog-header .icon-button { width: 44px; height: 44px; border-radius: 8px; }
+
+.dialog-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 22px clamp(16px, 4vw, 30px) 26px;
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+.dialog-body:focus-visible { outline-offset: -3px; }
+.about-lead {
+  padding: 2px 0 2px 14px;
+  border-inline-start: 3px solid var(--gold);
+}
+
+.about-lead strong { display: block; margin-bottom: 4px; font-size: 1.1rem; }
+.about-topic {
+  margin-top: 21px;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+}
+
+.about-topic h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 8px;
+  color: var(--deep-green);
+  font-size: 1.02rem;
+  line-height: 1.3;
+}
+
+.about-topic .icon { flex: none; }
+.about-topic p + p { margin-top: 9px; }

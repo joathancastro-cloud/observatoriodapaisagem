@@ -1,0 +1,117 @@
+{
+  "source": "bd_setores_bel_corrigido.shp",
+  "bounds": [
+    [
+      -1.4792129999999588,
+      -48.507803999999965
+    ],
+    [
+      -1.2784133999999767,
+      -48.37120659999994
+    ]
+  ],
+  "featureCount": 1852,
+  "url": "data/setores-censitarios.geojson",
+  "layers": [
+    {
+      "id": "pop-branca",
+      "label": "População branca",
+      "sourceField": "PROP_BRANC",
+      "unit": "%",
+      "breaks": [
+        0,
+        10,
+        20,
+        40,
+        60,
+        100
+      ],
+      "palette": [
+        "#ccecff",
+        "#73bcdf",
+        "#237eae",
+        "#144c83",
+        "#071f49"
+      ],
+      "field": "pop-branca",
+      "description": "Valores do campo PROP_BRANC do shapefile fornecido.",
+      "noDataCount": 0
+    },
+    {
+      "id": "pop-preta",
+      "label": "População preta",
+      "sourceField": "PROP_PRETA",
+      "unit": "%",
+      "breaks": [
+        0,
+        5,
+        10,
+        15,
+        25,
+        100
+      ],
+      "palette": [
+        "#f7dbff",
+        "#c68de7",
+        "#9857c2",
+        "#642f90",
+        "#2f1255"
+      ],
+      "field": "pop-preta",
+      "description": "Valores do campo PROP_PRETA do shapefile fornecido.",
+      "noDataCount": 0
+    },
+    {
+      "id": "pop-parda",
+      "label": "População parda",
+      "sourceField": "PROP_PARDA",
+      "unit": "%",
+      "breaks": [
+        0,
+        20,
+        40,
+        60,
+        80,
+        100
+      ],
+      "palette": [
+        "#ffe8a2",
+        "#fba832",
+        "#dd721e",
+        "#a94118",
+        "#5b210b"
+      ],
+      "field": "pop-parda",
+      "description": "Valores do campo PROP_PARDA do shapefile fornecido.",
+      "noDataCount": 0
+    },
+    {
+      "id": "renda-media",
+      "label": "Renda média",
+      "sourceField": "RENDA_MEDI",
+      "breaks": [
+        0,
+        1200,
+        1800,
+        2500,
+        4500,
+        100000
+      ],
+      "palette": [
+        "#e4f3a7",
+        "#aace63",
+        "#55a466",
+        "#1c735a",
+        "#073e3a"
+      ],
+      "unitNote": "Moeda, período e população de referência sem documentação no arquivo.",
+      "field": "renda-media",
+      "description": "Valores do campo RENDA_MEDI do shapefile fornecido.",
+      "noDataCount": 0
+    }
+  ],
+  "notes": [
+    "Os setores censitários usam os valores de PROP_BRANC, PROP_PRETA, PROP_PARDA e RENDA_MEDI do shapefile fornecido.",
+    "O arquivo deixa a moeda, o período e a população de referência da renda média sem documentação."
+  ]
+}

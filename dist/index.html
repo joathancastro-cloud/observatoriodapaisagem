@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mapa interativo de Belém, Pará, com indicadores da paisagem, relevo, ocupação urbana e dados por setor censitário.">
+  <meta name="theme-color" content="#005e5c">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Observatório da Paisagem</title>
+  <link rel="icon" href="assets/marca.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/vendor/leaflet.css">
+  <link rel="stylesheet" href="geoportal.css?v=camadas">
+  <link rel="stylesheet" href="address-search.css?v=interface">
+  <link rel="stylesheet" href="thematic-layers.css?v=camadas">
+  <script defer src="assets/vendor/leaflet.js"></script>
+  <script defer src="assets/vendor/proj4.js"></script>
+  <script defer src="point-data.js?v=superficie"></script>
+  <script defer src="address-search.js"></script>
+  <script defer src="geoportal.js?v=camadas"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.1"/></symbol>
+    <symbol id="i-outline" viewBox="0 0 24 24"><path d="m4 8 6-4 5 3 5-1-1 7 1 5-6-1-5 3-5-4z"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4c-7 .4-14.5 2.5-14.5 9a5.4 5.4 0 0 0 5.5 5.5C17.5 18.5 19.6 11 20 4ZM4 20l9-9"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-sectors" viewBox="0 0 24 24"><path d="m4 6 7-2 9 3v11l-8 2-8-3V6Zm7-2 2 7-1 9m-8-8 9-1 7 3"/></symbol>
+    <symbol id="i-buildings" viewBox="0 0 24 24"><path d="M3 20h18M5 20V8l6-3v15m0-9 7-2v11M8 10h.01M8 14h.01m7-1h.01M15 17h.01"/></symbol>
+    <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M9 14V6a3 3 0 0 1 6 0v8a4.5 4.5 0 1 1-6 0Z"/><path d="M12 9v8"/></symbol>
+    <symbol id="i-base" viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2V6Zm6-2v14m6-12v14"/></symbol>
+    <symbol id="i-legend" viewBox="0 0 24 24"><rect x="4" y="4" width="4" height="4" rx=".6"/><rect x="4" y="10" width="4" height="4" rx=".6"/><rect x="4" y="16" width="4" height="4" rx=".6"/><path d="M12 6h8m-8 6h8m-8 6h8"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/marca.svg" width="42" height="42" alt="">
+      <h1>Observatório <strong>da Paisagem</strong></h1>
+    </div>
+    <div class="top-actions">
+      <button id="panel-toggle" class="top-button panel-toggle" type="button" aria-controls="layers-panel" aria-expanded="false">
+        <svg class="icon"><use href="#i-layers"></use></svg><span>Camadas</span>
+      </button>
+      <button id="about-toggle" class="top-button" type="button" aria-haspopup="dialog">
+        <svg class="icon"><use href="#i-info"></use></svg><span>Sobre os dados</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar" id="layers-panel" aria-label="Camadas e mapas de base">
+      <div class="sidebar-heading">
+        <div class="sidebar-title">
+          <h2><svg class="icon"><use href="#i-layers"></use></svg> Camadas</h2>
+          <span class="active-badge" id="active-count" aria-live="polite">0 ativas</span>
+          <button class="icon-button mobile-close" id="panel-close" type="button" aria-label="Fechar painel de camadas"><svg class="icon"><use href="#i-close"></use></svg></button>
+        </div>
+        <div class="layer-toolbar">
+          <label class="layer-search">
+            <svg class="icon"><use href="#i-search"></use></svg>
+            <input id="layer-search" type="search" placeholder="Buscar camada" aria-label="Buscar camada">
+          </label>
+          <button id="clear-layers" class="layer-clear" type="button" aria-label="Desligar todas as camadas" aria-controls="layer-groups" aria-disabled="true">Desligar todas</button>
+        </div>
+      </div>
+      <div id="layer-groups" class="layer-groups"><p class="panel-message">Carregando camadas…</p></div>
+      <section class="basemaps" aria-labelledby="basemaps-heading">
+        <h2 id="basemaps-heading"><svg class="icon"><use href="#i-base"></use></svg> Mapas de base</h2>
+        <div class="base-options" id="base-options" role="radiogroup" aria-label="Mapa de base">
+          <label class="base-option">
+            <input type="radio" name="basemap" value="claro" checked>
+            <span class="base-card">
+              <span class="base-preview base-preview-light"><img src="assets/base-claro.webp" width="192" height="112" alt=""><span class="base-check"><svg class="icon"><use href="#i-check"></use></svg></span></span>
+              <span>Claro</span>
+            </span>
+          </label>
+          <label class="base-option">
+            <input type="radio" name="basemap" value="satelite">
+            <span class="base-card">
+              <span class="base-preview base-preview-satellite"><img src="assets/base-satelite.webp" width="192" height="112" alt=""><span class="base-check"><svg class="icon"><use href="#i-check"></use></svg></span></span>
+              <span>Satélite</span>
+            </span>
+          </label>
+          <label class="base-option">
+            <input type="radio" name="basemap" value="ruas">
+            <span class="base-card">
+              <span class="base-preview base-preview-streets"><img src="assets/base-ruas.webp" width="192" height="112" alt=""><span class="base-check"><svg class="icon"><use href="#i-check"></use></svg></span></span>
+              <span>Ruas</span>
+            </span>
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <section class="map-shell" id="map-shell" aria-label="Visualização geográfica">
+      <div id="map" class="map" aria-label="Mapa interativo de Belém" aria-description="Clique para consultar um ponto. Pelo teclado, pressione Enter para consultar o centro do mapa."></div>
+      <div class="map-toolbar">
+        <div class="map-location">
+          <span class="location-icon"><svg class="icon"><use href="#i-pin"></use></svg></span>
+          <div><h2>Belém e entorno</h2><p>Pará, Brasil</p></div>
+        </div>
+        <section class="address-search" id="address-search" aria-label="Busca de endereços" data-endpoint="https://photon.komoot.io/api/" hidden>
+          <form class="address-form" role="search" aria-label="Buscar no mapa" autocomplete="off">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input id="address-query" type="search" aria-label="Buscar endereço" aria-describedby="address-attribution" aria-controls="address-panel" placeholder="Rua, número ou CEP" autocomplete="off" spellcheck="false" maxlength="180" required>
+            <button class="address-submit" type="submit">Buscar</button>
+          </form>
+          <div class="address-panel" id="address-panel" hidden>
+            <div class="address-panel-heading">
+              <p id="address-status" class="address-status" role="status"></p>
+              <button id="address-dismiss" class="icon-button address-dismiss" type="button" aria-label="Fechar resultados da busca">
+                <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+              </button>
+            </div>
+            <ul class="address-results" id="address-results" aria-label="Endereços encontrados"></ul>
+            <p id="address-attribution" class="address-credit">Ao buscar, o endereço é enviado ao <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>. Dados © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
+          </div>
+        </section>
+        <div id="map-notices" class="map-notices" role="status"></div>
+      </div>
+      <div class="map-tools" aria-label="Controles do mapa">
+        <div class="map-tool-group">
+          <button class="icon-button" id="zoom-in" type="button" aria-label="Aproximar" title="Aproximar"><svg class="icon"><use href="#i-plus"></use></svg></button>
+          <button class="icon-button" id="zoom-out" type="button" aria-label="Afastar" title="Afastar"><svg class="icon"><use href="#i-minus"></use></svg></button>
+        </div>
+        <div class="map-tool-group">
+          <button class="icon-button" id="reset-view" type="button" aria-label="Recentrar em Belém" title="Recentrar em Belém"><svg class="icon"><use href="#i-target"></use></svg></button>
+          <button class="icon-button" id="fullscreen" type="button" aria-label="Tela cheia" title="Tela cheia"><svg class="icon"><use href="#i-expand"></use></svg></button>
+        </div>
+      </div>
+      <details class="legend" id="legend" open>
+        <summary><svg class="icon"><use href="#i-legend"></use></svg> Legenda <svg class="icon legend-chevron"><use href="#i-chevron"></use></svg></summary>
+        <div id="legend-content" class="legend-content"><p class="legend-empty">Ative uma camada para ver a legenda.</p></div>
+      </details>
+      <div class="map-footer">
+        <span id="coordinates" class="coordinates" aria-label="Coordenadas em graus decimais"></span>
+        <span id="scale-host" class="scale-host"></span>
+        <div class="attribution" id="attribution"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="about-dialog" aria-labelledby="about-title">
+    <div class="dialog-header">
+      <h2 id="about-title"><svg class="icon"><use href="#i-info"></use></svg> Sobre os dados</h2>
+      <form method="dialog"><button class="icon-button" type="submit" aria-label="Fechar"><svg class="icon"><use href="#i-close"></use></svg></button></form>
+    </div>
+    <div class="dialog-body" tabindex="0">
+      <p class="about-lead"><strong>Seja bem-vindo ao Observatório da Paisagem!</strong> Essa plataforma compila produtos geoespaciais relacionados a características de configuração e composição das manchas de áreas verdes urbanas da região continental do município de Belém.</p>
+      <section class="about-topic" aria-labelledby="about-paisagem">
+        <h3 id="about-paisagem"><svg class="icon"><use href="#i-leaf"></use></svg> Áreas verdes e métricas da paisagem</h3>
+        <p>Nela você pode encontrar o <strong>Índice de Alteração da Paisagem (IAP)</strong>, o qual foi construído a partir de diferentes métricas ligadas a quantidade, forma e dominância das manchas de áreas verdes a um raio de 300 metros no entorno das residências. O IAP possui resolução espacial de 10 m e foi baseado no produto de classificação de cobertura da terra WorldCover, da Agência Espacial Europeia (ESA).</p>
+        <p>O <strong>Índice de Vegetação por Diferença Normalizada (NDVI)</strong> também é apresentado como forma de visualizar a quantidade de verde no entorno das residências.</p>
+      </section>
+      <section class="about-topic" aria-labelledby="about-temperatura">
+        <h3 id="about-temperatura"><svg class="icon"><use href="#i-thermo"></use></svg> Temperatura e ambiente urbano</h3>
+        <p>O objetivo da plataforma é que o usuário aprenda, de forma intuitiva, sobre métricas de paisagem e como elas estão relacionadas a temperatura no ambiente urbano.</p>
+        <p>Além disso, a plataforma conta com uma camada de <strong>Temperatura de Superfície (ºC)</strong> obtida do satélite Landsat 8. São disponibilizados também dados sobre área construída, altura de prédios e densidade populacional para o município de Belém, de modo a proporcionar uma visão holística dos aspectos urbanísticos e da vegetação na região continental da cidade.</p>
+      </section>
+      <section class="about-topic" aria-labelledby="about-justica">
+        <h3 id="about-justica"><svg class="icon"><use href="#i-sectors"></use></svg> Dados censitários e justiça ambiental</h3>
+        <p>Além disso, a plataforma deve servir como meio para os cidadãos conhecerem as características espaciais das manchas de área verde do seu entorno, permitindo avaliar questões relacionadas a justiça ambiental no meio em que vivem.</p>
+        <p>Por isso, é possível buscar seu endereço e encontrar informações sobre a paisagem e as características sociodemográficas da região em que se mora, as quais foram obtidas do censo demográfico do IBGE ao nível de setor censitário.</p>
+      </section>
+    </div>
+  </dialog>
+  <noscript><p class="fatal-error">Ative o JavaScript para usar o mapa interativo.</p></noscript>
+</body>
+</html>
