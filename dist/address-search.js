@@ -8,23 +8,26 @@ window.setupAddressSearch = function setupAddressSearch(map, onLocation) {
   const status = document.getElementById("address-status");
   const results = document.getElementById("address-results");
   const submit = form.querySelector("button");
-  const cache = new Map();
   let currentSearch;
   let lastSent = -Infinity;
   let marker;
 
-  function describe(feature) {
-    const [lng, lat] = feature.geometry?.coordinates || [];
+  function describe(candidate) {
+    const { x: lng, y: lat } = candidate?.location || {};
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
-    const data = feature.properties || {};
-    const street = [data.street, data.housenumber].filter(Boolean).join(", ");
-    const title = data.name && data.name !== data.housenumber ? data.name : street;
-    const context = [...new Set([street, data.district, data.locality, data.city, data.county, data.state, data.postcode])]
+    const data = candidate.attributes || {};
+    const title = data.ShortLabel || candidate.address;
+    const type = data.Addr_type || "";
+    const precise = ["PointAddress", "Subaddress", "POI"].includes(type);
+    const context = [...new Set([
+      data.District, data.City, data.Region, data.Postal,
+      precise ? "" : "Localização aproximada",
+    ])]
       .filter((part) => part && part !== title).join(", ");
-    const type = data.type || data.osm_value;
+    const isArea = type === "Locality" || type.startsWith("Postal");
     return {
       lat, lng, title: title || "Endereço", context,
-      zoom: data.housenumber ? 18 : ["city", "state", "county", "country"].includes(type) ? 12 : 16,
+      zoom: isArea ? 13 : data.AddNum ? 18 : 16,
     };
   }
 
@@ -94,31 +97,27 @@ window.setupAddressSearch = function setupAddressSearch(map, onLocation) {
     lastSent = performance.now();
     const url = new URL(search.dataset.endpoint);
     url.search = new URLSearchParams({
-      q: query, limit: "6", lang: "default", countrycode: "BR",
-      lat: "-1.4558", lon: "-48.5039", zoom: "12", location_bias_scale: "0.2",
+      SingleLine: query, maxLocations: "6", sourceCountry: "BRA",
+      location: "-48.5039,-1.4558", outSR: "4326",
+      outFields: "Addr_type,ShortLabel,AddNum,District,City,Region,Postal",
+      forStorage: "false", f: "json",
     });
     const response = await fetch(url, { signal, credentials: "omit", referrerPolicy: "strict-origin-when-cross-origin" });
     if (!response.ok) throw new Error("Geocodificador indisponível");
     const data = await response.json();
-    if (!Array.isArray(data.features)) throw new Error("Resposta da busca inválida");
-    return data.features.map(describe).filter(Boolean);
+    if (!Array.isArray(data.candidates)) throw new Error("Resposta da busca inválida");
+    return data.candidates.map(describe).filter(Boolean);
   }
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const query = input.value.trim().replace(/\s+/g, " ");
+    const query = input.value.trim().replace(/\s+/g, " ").replace(/^(\d{5})(\d{3})$/, "$1-$2");
     panel.hidden = false;
     if (query.length < 3) {
       status.textContent = "Digite pelo menos três caracteres.";
       return;
     }
     if (currentSearch) return;
-    const key = query.toLocaleLowerCase("pt-BR");
-    if (cache.has(key)) {
-      listPlaces(cache.get(key));
-      return;
-    }
-
     results.replaceChildren();
     status.textContent = "Buscando endereços…";
     busy(true);
@@ -128,8 +127,6 @@ window.setupAddressSearch = function setupAddressSearch(map, onLocation) {
     try {
       const places = await searchAddresses(query, controller.signal);
       if (currentSearch !== controller) return;
-      cache.set(key, places);
-      if (cache.size > 24) cache.delete(cache.keys().next().value);
       listPlaces(places);
     } catch {
       if (currentSearch === controller) status.textContent = "Busca de endereços indisponível agora. Tente novamente.";

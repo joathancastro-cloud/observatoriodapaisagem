@@ -15,7 +15,7 @@
   <script defer src="assets/vendor/leaflet.js"></script>
   <script defer src="assets/vendor/proj4.js"></script>
   <script defer src="point-data.js?v=superficie"></script>
-  <script defer src="address-search.js"></script>
+  <script defer src="address-search.js?v=arcgis"></script>
   <script defer src="geoportal.js?v=camadas"></script>
 </head>
 <body>
@@ -107,7 +107,7 @@
           <span class="location-icon"><svg class="icon"><use href="#i-pin"></use></svg></span>
           <div><h2>Belém e entorno</h2><p>Pará, Brasil</p></div>
         </div>
-        <section class="address-search" id="address-search" aria-label="Busca de endereços" data-endpoint="https://photon.komoot.io/api/" hidden>
+        <section class="address-search" id="address-search" aria-label="Busca de endereços" data-endpoint="https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates" hidden>
           <form class="address-form" role="search" aria-label="Buscar no mapa" autocomplete="off">
             <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
             <input id="address-query" type="search" aria-label="Buscar endereço" aria-describedby="address-attribution" aria-controls="address-panel" placeholder="Rua, número ou CEP" autocomplete="off" spellcheck="false" maxlength="180" required>
@@ -121,7 +121,7 @@
               </button>
             </div>
             <ul class="address-results" id="address-results" aria-label="Endereços encontrados"></ul>
-            <p id="address-attribution" class="address-credit">Ao buscar, o endereço é enviado ao <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>. Dados © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
+            <p id="address-attribution" class="address-credit">Ao buscar, o endereço é enviado ao serviço de geocodificação da <a href="https://www.esri.com/en-us/privacy/overview" target="_blank" rel="noopener">Esri</a>.</p>
           </div>
         </section>
         <div id="map-notices" class="map-notices" role="status"></div>
