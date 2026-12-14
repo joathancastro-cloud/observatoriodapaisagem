@@ -111,6 +111,7 @@ function init() {
   const map = L.map("map", {
     zoomControl: false, attributionControl: false, minZoom: 3, maxZoom: 19, zoomSnap: 0.5,
   });
+  const help = createMetricHelp();
   const panel = byId("layers-panel");
   const clearLayersButton = byId("clear-layers");
   const mapShell = byId("map-shell");
@@ -238,6 +239,7 @@ function init() {
     const visible = active.filter((layer) => layer.ready && layer.opacity > 0)
       .sort((a, b) => drawingOrder[b.type] - drawingOrder[a.type] || b.order - a.order);
     const legend = byId("legend-content");
+    help.closeWithin(legend);
     if (visible.length === 0) {
       const message = active.some((layer) => !layer.ready)
         ? "Carregando camadas…"
@@ -250,6 +252,8 @@ function init() {
       const title = element("div", "legend-title");
       title.textContent = layer.label;
       if (layer.type === "vector") title.prepend(swatch(layer));
+      const info = help.button(layer.id);
+      if (info) title.append(info);
       item.append(title);
       if (layer.type === "raster") {
         const palette = element("div", "legend-ramp");
@@ -332,10 +336,15 @@ function init() {
         const formatter = value !== 0 && Math.abs(value) < 0.0001 ? smallSampleNumber : sampleNumber;
         text = formatter.format(value) + (layer.unit ? "\u00a0" + layer.unit : "");
       }
-      values.append(
-        element("dt", "", layer.label),
-        element("dd", missing ? "point-missing" : "", text),
-      );
+      const term = element("dt");
+      const info = help.button(layer.id);
+      if (info) {
+        term.className = "metric-help-term";
+        term.append(element("span", "", layer.label), info);
+      } else {
+        term.textContent = layer.label;
+      }
+      values.append(term, element("dd", missing ? "point-missing" : "", text));
     }
     section.append(values);
     return section;
@@ -551,7 +560,10 @@ function init() {
     checkbox.setAttribute("role", "switch");
     choice.append(swatch(layer), element("span", "layer-label", layer.label), checkbox, element("span", "switch"));
     checkbox.addEventListener("change", () => setLayer(layer, checkbox.checked));
-    if (layer.description) choice.title = layer.description;
+    const info = help.button(layer.id);
+    const heading = info ? element("div", "layer-row-heading") : choice;
+    if (info) heading.append(choice, info);
+    else if (layer.description) choice.title = layer.description;
 
     const controls = element("div", "layer-options");
     const opacityLabel = element("label", "opacity-control");
@@ -586,7 +598,7 @@ function init() {
     controls.append(opacityLabel, fitButton);
     const status = element("p", "layer-state");
     status.setAttribute("role", "status");
-    row.append(choice, controls, status);
+    row.append(heading, controls, status);
     layer.ui = { row, checkbox, controls, status };
     updateLayerRow(layer);
     return row;
@@ -642,7 +654,10 @@ function init() {
   }
 
   map.on("popupopen", () => mapShell.classList.add("is-inspecting"));
-  map.on("popupclose", () => mapShell.classList.remove("is-inspecting"));
+  map.on("popupclose", ({ popup }) => {
+    help.closeWithin(popup.getElement());
+    mapShell.classList.remove("is-inspecting");
+  });
   window.setupAddressSearch(map, (latlng, address) => { void inspectPoint(latlng, address); });
   fit(studyBounds, true);
   const scale = L.control.scale({ metric: true, imperial: false, maxWidth: 90 }).addTo(map);
